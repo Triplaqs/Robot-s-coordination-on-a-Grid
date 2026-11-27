@@ -19,7 +19,7 @@ respectivement : 0 | 1      |        2     |   3    |   4      *)
 let n_Grid = 5;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
 let m_Grid = 6;;
 let nb_bot = 2;; (*nombre robot*)
-let nb_obs = 0;; (*nombre obstacle*)
+let nb_obs = 1;; (*nombre obstacle*)
 
 (*============================================== PARAMÈTRAGE DES FONCTIONS DE TRANSFERT ===============================================================*)
 
@@ -115,6 +115,18 @@ let setup_rand_bots (g:grille) :unit =
     g.(!i).(!j) <- R(k);
   done;;
 
+let setup_rand_obst (g:grille) :unit = 
+  if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
+  for k = 1 to nb_obs do
+    let i = ref (Random.int n_Grid) in
+    let j = ref (Random.int m_Grid) in
+    while g.(!i).(!j) <> V do
+      i := Random.int n_Grid;
+      j := Random.int m_Grid; 
+    done;
+    g.(!i).(!j) <- O;
+  done;;
+
 
 (*
 (*Lancement du tournoi qui va contenir toutes les parties entre chaque joueur*)
@@ -189,7 +201,7 @@ let rec main () :unit =
   | _ -> print_string "numéro inconnu : réessayez\n"; main ();;*)
   
   let g = make_matrix n_Grid m_Grid V in
-  g.(1).(1) <- O;
+  setup_rand_obst g;
   setup_rand_bots g;
   affiche_grid g;;
 
