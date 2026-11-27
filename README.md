@@ -21,7 +21,7 @@ Finally, to launch the program, launch
 
 ## Journal de Bord
 
-### Étape 1.1 : Sans Loi 
+### Étape 0 : Création de l'environnement (grille + robots) 
 
 On commence par implémenter la grille (sans dimension graphique pour commencer), on type tous les objets qu'on pense utiliser durant le projet (on modifiera selon les contraintes).
 
@@ -58,6 +58,11 @@ On teste pour `nb_bot = 2` :
 
 
 ![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res3.png)
+
+
+
+
+### Étape 1.1 : Sans Loi 
 
 
 
