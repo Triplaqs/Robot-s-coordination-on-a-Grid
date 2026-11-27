@@ -43,6 +43,22 @@ On prépare une grille de test dans un main et on éxecute le programme : \
 
 ![Système de manipulation de l'énumération OCaml](./imgs/prem_exec.png)
 
+On créait les fonctions d'initations aléatoires, dont celle des robots (on a défini en variable globale le nombre de robots au préalable, on rendra ça changeable par l'utilisateur à la fin). Ici on vérifie que le nombre de robots et le nombre d'obstacles ne dépasse pas le nombre de cases, sinon on aura forcément un problème de superposition à l'initation.\
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_bot.png)
+
+On teste pour `nb_bot = 2` :
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res1.png)
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res2.png)
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res3.png)
+
 
 
 
