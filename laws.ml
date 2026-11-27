@@ -18,7 +18,8 @@ respectivement : 0 | 1      |        2     |   3    |   4      *)
 
 let n_Grid = 5;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
 let m_Grid = 6;;
-let nb_rob = 2;;
+let nb_bot = 2;; (*nombre robot*)
+let nb_obs = 0;; (*nombre obstacle*)
 
 (*============================================== PARAMÈTRAGE DES FONCTIONS DE TRANSFERT ===============================================================*)
 
@@ -34,7 +35,7 @@ let case_to_int (c:case) :int =
 (*et inversement*)
 let int_to_case (i:int) :case = 
   match i with
-    0 -> V | -1 -> O | i -> if i<= nb_rob then R(i) else failwith "input insensé";;
+    0 -> V | -1 -> O | i -> if i<= nb_bot then R(i) else failwith "input insensé";;
 
 (*renvoie un string de chaque case*)
 let case_to_string (c:case) :string = 
@@ -51,12 +52,12 @@ let int_to_loi (i:int) :loi =
   match i with 
   | 0 -> NO_LAW | 1 -> SNAKE | _ -> failwith "input insensé";;
 
+
+(*============================================== PARTIE GRAPHIQUE ===============================================================*)
+
 (*fonction affichage case pour épurer le code*)
 let print_case (c:case) :unit =
   print_string (case_to_string c);;
-
-
-(*============================================== PARAMÈTRAGE DES LOIS ===============================================================*)
 
 (*AFFICHAGE GRILLE DEBUG*)      
 let affiche_grid (g:grille) :unit = 
@@ -69,6 +70,17 @@ let affiche_grid (g:grille) :unit =
     print_string "|\n"
   done;
   print_string "\n";;
+
+(*AFFICHAGE GRILLE FENETRE*)
+let fenetre_grille (g:grille) :unit = 
+  ();;
+  
+  (*open_graph "";;*)
+  (*make_image (mat)*)
+
+
+(*============================================== PARAMÈTRAGE DES LOIS ===============================================================*)
+
 
 (*Lancement d'une partie entre 2 joueurs*)
 (*
@@ -89,6 +101,19 @@ let debut_partie (s:score) (j1:strat) (j2:strat) :unit =
 *)
 
 (*========================================== LANCEMENT & GESTION UTILISATEUR =======================================================*)
+
+(*on paramètre n robots sur la grille*)
+let setup_rand_bots (g:grille) :unit = 
+  if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
+  for k = 1 to nb_bot do
+    let i = ref (Random.int n_Grid) in
+    let j = ref (Random.int m_Grid) in
+    while g.(!i).(!j) <> V do
+      i := Random.int n_Grid;
+      j := Random.int m_Grid; 
+    done;
+    g.(!i).(!j) <- R(k);
+  done;;
 
 
 (*
@@ -164,10 +189,9 @@ let rec main () :unit =
   | _ -> print_string "numéro inconnu : réessayez\n"; main ();;*)
   
   let g = make_matrix n_Grid m_Grid V in
-  g.(2).(3)<- R(7);
   g.(1).(1) <- O;
+  setup_rand_bots g;
   affiche_grid g;;
-
 
 
 Random.self_init ();
