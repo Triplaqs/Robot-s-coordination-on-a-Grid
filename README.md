@@ -29,21 +29,21 @@ Voici tous les types définis :\
 
 ![Système de manipulation de l'énumération OCaml](./imgs/intro1.png)
 
-On créait toutes les fonctions transverses pour manipuler nos objets sur plusieurs types selon le plus facile à manipuler : \
+On créait toutes les fonctions transverses pour manipuler nos objets sur plusieurs types selon le plus facile à manipuler : 
 
 ![Système de manipulation de l'énumération OCaml](./imgs/intro2.png)
 
-Une fonction pour afficher la grille (avant d'aborder une dimension graphique au projet plus poussée) : \
+Une fonction pour afficher la grille (avant d'aborder une dimension graphique au projet plus poussée) : 
 
 
 ![Système de manipulation de l'énumération OCaml](./imgs/intro3.png)
 
-On prépare une grille de test dans un main et on éxecute le programme : \
+On prépare une grille de test dans un main et on éxecute le programme : 
 
 
 ![Système de manipulation de l'énumération OCaml](./imgs/prem_exec.png)
 
-On créait les fonctions d'initations aléatoires, dont celle des robots (on a défini en variable globale le nombre de robots au préalable, on rendra ça changeable par l'utilisateur à la fin). Ici on vérifie que le nombre de robots et le nombre d'obstacles ne dépasse pas le nombre de cases, sinon on aura forcément un problème de superposition à l'initation.\
+On créait les fonctions d'initations aléatoires, dont celle des robots (on a défini en variable globale le nombre de robots au préalable, on rendra ça changeable par l'utilisateur à la fin). Ici on vérifie que le nombre de robots et le nombre d'obstacles ne dépasse pas le nombre de cases, sinon on aura forcément un problème de superposition à l'initation.
 
 
 ![Système de manipulation de l'énumération OCaml](./imgs/init_bot.png)
