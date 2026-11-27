@@ -17,6 +17,7 @@
 
 # ocamlbuild and Dune default working directory
 _build/
+/out/
 
 # ocamlbuild targets
 *.byte
