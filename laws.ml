@@ -103,7 +103,7 @@ let heu ((x1, y1): int * int) ((x2, y2): int * int) :float =
 
 
 
-let rec a_star (map : 'a map) (start:int* int) (goal:int * int) =
+let rec a_star (map : case map) (start:int* int) (goal:int * int) =
   let w = Array.length map.(0) in
   let h = Array.length map in
   let dirs = [ (1, 0, 1.0); (0, 1, 1.0); (-1, 0, 1.0); (0, -1, 1.0); ] in
@@ -121,7 +121,7 @@ let rec a_star (map : 'a map) (start:int* int) (goal:int * int) =
         let neighbors =
           neighbors
             |> List.filter (fun (x, y, _) -> x >= 0 && y >= 0 && x < w && y < h)
-            |> List.filter (fun (x, y, _) -> map.(y).(x) = 0)
+            |> List.filter (fun (x, y, _) -> map.(y).(x) = (int_to_case 0))  (*0 -> int_to_case 0*)
         in
         let new_paths =
           List.map (fun (x, y, cost) ->
@@ -190,8 +190,7 @@ let rec main () :unit =
   setup_rand_bots g;
   affiche_grid g;
   let r = a_star g (0, 0) (4, 5) in
-  
-;;
+  ();;
 
 
 Random.self_init ();
