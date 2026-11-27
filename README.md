@@ -23,9 +23,9 @@ Finally, to launch the program, launch
 
 ### Étape 1.1 : Sans Loi 
 
-On commence par implémenter la grille (sans dimension graphique pour commencer), on type tous les objets qu'on pense utiliser durant le projet (on modifiera selon les contraintes).\
+On commence par implémenter la grille (sans dimension graphique pour commencer), on type tous les objets qu'on pense utiliser durant le projet (on modifiera selon les contraintes).
 
-Voici tous les types définis :\
+Voici tous les types définis :
 
 ![Système de manipulation de l'énumération OCaml](./imgs/intro1.png)
 
