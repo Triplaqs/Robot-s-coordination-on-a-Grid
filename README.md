@@ -59,6 +59,19 @@ On teste pour `nb_bot = 2` :
 
 ![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res3.png)
 
+Même si c'est pour plus tard, on duplique ce code pour les obstacles, et on définit `nb_obs = 1` :
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res1.png)
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res2.png)
+
+
+![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res3.png)
+
+
+
 
 
 
