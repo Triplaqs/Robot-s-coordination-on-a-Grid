@@ -82,23 +82,66 @@ let fenetre_grille (g:grille) :unit =
 (*============================================== PARAMÈTRAGE DES LOIS ===============================================================*)
 
 
-(*Lancement d'une partie entre 2 joueurs*)
-(*
-let debut_partie (s:score) (j1:strat) (j2:strat) :unit = 
-    let sc1 = ref 0 in 
-    let sc2 = ref 0 in 
-    let cpt= ref 0 in
-    let test_st = ref (-1) in
-    let undecided_cpt = ref (-1) in
-    let undecided_strat = ref 0 in
-    let p = Array.make 400 C in (**)
-    while !cpt <= 200 do 
-      partie p s j1 j2 sc1 sc2 cpt test_st undecided_cpt undecided_strat;
-      if (!feat2 = 0) then (cpt:= !cpt + 1) else (cpt := !cpt -1);  (*ajout de la feature nouveau Horizon*)
-    done; 
-    s.(strat_to_int j1)<- s.(strat_to_int j1) + !sc1;
-    s.(strat_to_int j2)<- s.(strat_to_int j2) + !sc2;;
-*)
+(*NO_LAW = SANS LOI*)
+(*on va utiliser une implémentation de A* en Ocaml trouvée en ligne : http://decapode314.free.fr/dev/gen/a-star.html
+pour représenter le plus court chemin des agent sans loi*)
+
+(*---------------------------------- A STAR ---------------------------*)
+type node = int * int;;
+type cost = float;;
+type 'a map = 'a array array;;
+type heuristic = node -> node -> cost;;
+
+type path = node list;;
+type path_cost = cost;;
+
+(*On prend la distance Euclidienne comme Euristique*)
+let heu ((x1, y1): int * int) ((x2, y2): int * int) :float =
+  let x = x2 - x1 in
+  let y = y2 - y1 in
+  sqrt (float_of_int (x * x + y * y));;
+
+
+
+let rec a_star (map : 'a map) (start:int* int) (goal:int * int) =
+  let w = Array.length map.(0) in
+  let h = Array.length map in
+  let dirs = [ (1, 0, 1.0); (0, 1, 1.0); (-1, 0, 1.0); (0, -1, 1.0); ] in
+  let rec search queue closed =
+    match queue with
+    | [] -> []  (* no path found *)
+    | (current, path, g_cost) :: rest ->
+      if current = goal then List.rev (current :: path)  (* return *)
+      else if List.mem current closed then search rest closed
+      else
+        let neighbors =
+          let x, y = current in
+          List.map (fun (dx, dy, c) -> (x + dx, y + dy, c)) dirs
+        in
+        let neighbors =
+          neighbors
+            |> List.filter (fun (x, y, _) -> x >= 0 && y >= 0 && x < w && y < h)
+            |> List.filter (fun (x, y, _) -> map.(y).(x) = 0)
+        in
+        let new_paths =
+          List.map (fun (x, y, cost) ->
+            ((x, y), current :: path, g_cost +. cost)
+          ) neighbors
+        in
+        let queue =
+          List.sort (fun (p1, _, g1) (p2, _, g2) ->
+            compare
+              (g1 +. heu p1 goal)
+              (g2 +. heu p2 goal)
+          ) (List.rev_append new_paths rest)
+        in
+        search queue (current :: closed)
+  in
+  search [(start, [], 0.0)] []
+
+(*---------------------------------------------------------------------*)
+
+
 
 (*========================================== LANCEMENT & GESTION UTILISATEUR =======================================================*)
 
@@ -115,6 +158,7 @@ let setup_rand_bots (g:grille) :unit =
     g.(!i).(!j) <- R(k);
   done;;
 
+(*on paramètre n obstacles sur la grille*)
 let setup_rand_obst (g:grille) :unit = 
   if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
   for k = 1 to nb_obs do
@@ -127,69 +171,10 @@ let setup_rand_obst (g:grille) :unit =
     g.(!i).(!j) <- O;
   done;;
 
+(*on vérifie qu'aucune case n'est isolée *)
+(*en fait je crois qu'on le fera pas*)
+(*ça devrait se faire à travers l'algo du plus court chemin*)
 
-(*
-(*Lancement du tournoi qui va contenir toutes les parties entre chaque joueur*)
-let tournoi () :unit = 
-    let sco = Array.make nb_s 0 in (*on énumère tous les affrontements car le dénombrement est trop spécifique à généraliser*)
-    (*avec ALL_D*)
-    debut_partie sco ALL_D RANDOM;        (*affiche_score sco;*)
-    debut_partie sco ALL_D TIT_FOR_TAT;   
-    debut_partie sco ALL_D TESTER;        
-    debut_partie sco ALL_D JOSS;        
-    debut_partie sco ALL_D CHILD;        
-    debut_partie sco ALL_D UNDECIDED;          
-    (*avec RANDOM*)                       
-    debut_partie sco RANDOM TIT_FOR_TAT;  
-    debut_partie sco RANDOM TESTER;       
-    debut_partie sco RANDOM JOSS;  
-    debut_partie sco RANDOM CHILD; 
-    debut_partie sco RANDOM UNDECIDED;         
-    (*Avec TIT_FOR_TAT*)                  
-    debut_partie sco TIT_FOR_TAT TESTER;  
-    debut_partie sco TIT_FOR_TAT JOSS;    
-    debut_partie sco TIT_FOR_TAT CHILD; 
-    debut_partie sco TIT_FOR_TAT UNDECIDED;  
-    (*avec TESTER*)                       
-    debut_partie sco TESTER JOSS;    
-    debut_partie sco TESTER CHILD; 
-    debut_partie sco TESTER UNDECIDED;
-    (*avec JOSS*)
-    debut_partie sco JOSS CHILD; 
-    debut_partie sco JOSS UNDECIDED;
-    (*avec CHILD*)             
-    debut_partie sco CHILD UNDECIDED;
-
-    print_string "\n\nRÉSULTATS :\n";
-    for i=0 to nb_s -1 do
-      print_string ("Le joueur avec la stratégie " ^ (strat_to_string (int_to_strat i))^" termine le tournoi avec un score de "); print_int sco.(i); print_string "!!\n";
-    done;;
-
-(*interface de choix des modifications de l'étape 4*)
-let feats () :unit = 
-  print_string "Voulez-vous activer la fonction Bruit ? Entrez 0 pour non et 1 pour oui\n";
-  feat1 := read_int ();
-  print_string "Voulez-vous activer la fonction Horizon Inconnu ? Entrez 0 pour non et 1 pour oui\n";
-  feat2 := read_int ();
-  if !feat2 = 1 then print_string "\nChoisissez la probabilité de fin en pourcentage (w/100) :\n";
-  w := read_int ();
-  tournoi ();;
-
-(*Tournoi individuel*)
-let rec tournoi_perso () :unit = 
-  print_string "Quelle stratégie voulez comme Joueur 1 ? Entrez le nombre adapté :\nALL_D       : 0\nRANDOM      : 1\nTIT_FOR_TAT : 2\nTESTER      : 3\nJOSS        : 4\nCHILD       : 5\nUNDECIDED   : 6\n";
-  let rj1 = read_int () in
-  print_string "Quelle stratégie voulez comme Joueur 2 ? Entrez le nombre adapté :\nALL_D       : 0\nRANDOM      : 1\nTIT_FOR_TAT : 2\nTESTER      : 3\nJOSS        : 4\nCHILD       : 5\nUNDECIDED   : 6\n";
-  let rj2 = read_int () in
-  print_string "\n... échange en cours...\n\n";
-  let sco = Array.make nb_s 0 in
-  debut_partie sco (int_to_strat rj1) (int_to_strat rj2);
-  print_string "\n\nRÉSULTATS :\n";
-    for i=0 to nb_s - 1 do
-      print_string ("Le joueur avec la stratégie " ^ (strat_to_string (int_to_strat i))^" termine le tournoi avec un score de "); print_int sco.(i); print_string "!!\n";
-    done;;
-  
-*)
 
 (*Main du programme = début de l'interface*)
 let rec main () :unit = 
@@ -203,8 +188,24 @@ let rec main () :unit =
   let g = make_matrix n_Grid m_Grid V in
   setup_rand_obst g;
   setup_rand_bots g;
-  affiche_grid g;;
+  affiche_grid g;
+  let r = a_star g (0, 0) (4, 5) in
+  
+;;
 
 
 Random.self_init ();
 main ();;
+
+
+(*
+Graphics : https://ocaml.org/manual/4.03/libref/Graphics.html
+Sujet : https://drive.google.com/file/d/1umoNl7hAfEzVDKHKF0mcoK2_rmIL2xct/view 
+Cours (slide 56) : https://drive.google.com/file/d/1p1Ys0FKhWHQel1KUzEM5rNuOKv9r6ywY/view
+Page UE : https://sites.google.com/view/hai716i?pli=1&authuser=0
+A* OCaml : http://decapode314.free.fr/dev/gen/a-star.html
+
+github Projet : https://github.com/Triplaqs/Robot-s-coordination-on-a-Grid/blob/main/README.md
+
+
+*)
