@@ -91,6 +91,14 @@ On fini par reprendre notre fonction qui place les `n` robots pour leur attribue
 
 ![Initialisation Goals](./imgs/init_goal.png)
 
+On créait une fonciton qui permet de renouveler les objectifs des robots lorsqu'ils atteignent leurs précédents :
+
+![Renouveau Goals](./imgs/new_goal.png)
+
+Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place
+
+On peut donc enfin commencer une vraie simulation en agençant toutes nos fonctions codées dans le main ! 
+
 
 
 
