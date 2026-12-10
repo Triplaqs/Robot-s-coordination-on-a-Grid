@@ -260,7 +260,8 @@ let count_conflits (g:grille) :unit =
 (*on applique toutes les fonctions du dessus dans un tour des robots du plateau*)
 let tour_bots (g:grille) :unit = 
   for k = 0 to nb_bot -1 do
-    ();
+    check_goals g;
+    count
   done;
   ();;
 
