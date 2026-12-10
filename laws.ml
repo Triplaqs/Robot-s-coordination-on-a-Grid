@@ -22,7 +22,7 @@ let n_Grid = 5;; (*Pour le début & tests on fera une petite grille non carrée,
 let m_Grid = 6;;
 let nb_bot = 4;; (*nombre robot*)
 let nb_obs = 0;; (*nombre obstacle*)
-let cpt_conflit
+let cpt_conflit = ref 0;; (*pointeur du compteur de conflits*)
 let list_bots = Array.make (2*nb_bot) 0;; (*position des bots*)
 let nc_bots = Array.make (2*nb_bot) 0;;   (*position des prochaines cases des bots*)
 let goal_bots = Array.make (2*nb_bot) 0;; (*objectif des bots*)
@@ -234,7 +234,7 @@ let setup_rand_obst (g:grille) :unit =
 
 (*Si des robots sont arrivés à destination, on leur donne une nouvelle destination*)
 let check_goals () :unit = 
-  for i = 0 to nb_bot -1 do
+  for k = 0 to nb_bot -1 do
     if (goal_bots.(2*k) =  list_bots.(2*k)) && (goal_bots.(2*k + 1) =  list_bots.(2*k + 1)) then
       let i = ref (Random.int n_Grid) in
       let j = ref (Random.int m_Grid) in
@@ -246,8 +246,21 @@ let check_goals () :unit =
     done;
   done;
 
+(*Si des robots veulent aller sur la même case, alors on compte les conflits*)
+let count_conflits () :unit = 
+  for k = 0 to nb_bot - 1 do
+    for l = 0 to nb_bot - 1 do
+      if ((goal_bots.(2*k) =  list_bots.(2*l)) &&
+          (goal_bots.(2*k + 1) =  list_bots.(2*k + 1)) &&
+          (k <> l)) then
+        cpt_conflit := !cpt_conflit + 1;
+    done;
+  done;
+
+
 (*On initie une manche*)
-let init_simulation 
+let init_simulation () :unit = 
+
 
 
 (*Main du programme = début de l'interface*)
