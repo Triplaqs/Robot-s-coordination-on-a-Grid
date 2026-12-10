@@ -20,10 +20,12 @@ type track_bot = int array;; (*on définit une liste qui par exemple pour le rob
 
 let n_Grid = 5;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
 let m_Grid = 6;;
-let nb_bot = 2;; (*nombre robot*)
-let nb_obs = 1;; (*nombre obstacle*)
-let list_bots = Array.make nb_bot 0;; (*position des bots*)
-let goal_bots = Array.make nb_bot 0;; (*objectif des bots*)
+let nb_bot = 4;; (*nombre robot*)
+let nb_obs = 0;; (*nombre obstacle*)
+let cpt_conflit
+let list_bots = Array.make (2*nb_bot) 0;; (*position des bots*)
+let nc_bots = Array.make (2*nb_bot) 0;;   (*position des prochaines cases des bots*)
+let goal_bots = Array.make (2*nb_bot) 0;; (*objectif des bots*)
 
 
 
@@ -151,8 +153,8 @@ let rec a_star (map : case map) (start:node) (goal:node) =
 (*NO LAW*)
 (*prend une position et un identifiant robot et retourne la prohcaine case selon la loi SANS LOI*)
 let nolaw_nc (g:grille) (id:int) :int*int = 
-  let di, dj = list_bots.(id), list_bots.(id+1) in
-  let gi, gj = list_bots.(id), list_bots.(id+1) in
+  let di, dj = list_bots.(2*(id-1)), list_bots.(2*id - 1) in
+  let gi, gj = goal_bots.(2*(id-1)), goal_bots.(2*id - 1) in
   match a_star g (di, dj) (gi, gj) with
   | _ :: (ni, nj) :: _ -> (ni, nj)
   | [_] -> (di, dj)  (* déjà destination*)
@@ -162,7 +164,7 @@ let nolaw_nc (g:grille) (id:int) :int*int =
 (*prend une position et retourne la prohcaine case selon le circuit SNAKE*)
 (*on s'inspire du circuit vu dans le cours, les virages de remontéeset la colonne de descentes à droite, on généralise à n x n*)
 let snake_nc (g:grille) (id:int) :int*int = 
-  let i, j = list_bots.(id), list_bots.(id+1) in
+  let i, j = list_bots.(2*(id-1)), list_bots.(2*id - 1) in
   if (((j = 0) || (j = m_Grid - 1)) && (i <> 0 ))then (i-1, j) else 
     if i mod 2 = 0 then
       if j < m_Grid - 1 then (i, j + 1) else (i + 1, j)
@@ -179,40 +181,40 @@ let next_case (g:grille) (i:int) (l:loi) :int*int =
 
 
 
-(*========================================== LANCEMENT & GESTION UTILISATEUR =======================================================*)
+(*========================================== SET UP MANCHE ET TOUT =======================================================*)
 
 (*on paramètre n robots sur la grille*)
 let setup_rand_bots (g:grille) :unit = 
   if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
-  for k = 1 to nb_bot do
+  for k = 0 to (nb_bot - 1) do
     let i = ref (Random.int n_Grid) in
     let j = ref (Random.int m_Grid) in
     while g.(!i).(!j) <> V do
       i := Random.int n_Grid;
       j := Random.int m_Grid; 
-      list_bots.(k)<- !i;
-      list_bots.(k+1)<- !j;
+      list_bots.(2*k)<- !i;
+      list_bots.(2*k+1)<- !j;
     done;
-    g.(!i).(!j) <- R(k);
+    g.(!i).(!j) <- R(k+1);
   done;;
 
-  (*identiquement on paramètres les n goals des n bots*)
-  let setup_rand_goals (g:grille) :unit = 
-  for k = 1 to nb_bot do
+(*identiquement on paramètres les n goals des n bots*)
+let setup_rand_goals (g:grille) :unit = 
+  for k = 0 to (nb_bot-1) do
     let i = ref (Random.int n_Grid) in
     let j = ref (Random.int m_Grid) in
     while g.(!i).(!j) = O do
       i := Random.int n_Grid;
       j := Random.int m_Grid; 
-      goal_bots.(k) <- !i;
-      goal_bots.(k+1)<- !j;
+      goal_bots.(2*k) <- !i;
+      goal_bots.(2*k+1)<- !j;
     done;
   done;;
 
 (*on paramètre n obstacles sur la grille*)
 let setup_rand_obst (g:grille) :unit = 
   if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
-  for k = 1 to nb_obs do
+  for k = 0 to (nb_obs-1) do
     let i = ref (Random.int n_Grid) in
     let j = ref (Random.int m_Grid) in
     while g.(!i).(!j) <> V do
@@ -225,6 +227,27 @@ let setup_rand_obst (g:grille) :unit =
 (*on vérifie qu'aucune case n'est isolée *)
 (*en fait je crois qu'on le fera pas*)
 (*ça devrait se faire à travers l'algo du plus court chemin*)
+
+
+(*========================================== LANCEMENT & GESTION UTILISATEUR =======================================================*)
+
+
+(*Si des robots sont arrivés à destination, on leur donne une nouvelle destination*)
+let check_goals () :unit = 
+  for i = 0 to nb_bot -1 do
+    if (goal_bots.(2*k) =  list_bots.(2*k)) && (goal_bots.(2*k + 1) =  list_bots.(2*k + 1)) then
+      let i = ref (Random.int n_Grid) in
+      let j = ref (Random.int m_Grid) in
+      while g.(!i).(!j) = O do
+        i := Random.int n_Grid;
+        j := Random.int m_Grid; 
+        goal_bots.(2*k) <- !i;
+        goal_bots.(2*k+1)<- !j;
+    done;
+  done;
+
+(*On initie une manche*)
+let init_simulation 
 
 
 (*Main du programme = début de l'interface*)
@@ -250,7 +273,7 @@ let rec main () :unit =
 
 
 
-Random.self_init ();
+(*Random.self_init ();*) (*on enlève pour toujours avoir le même résultat comme demandé*)
 main ();;
 
 
