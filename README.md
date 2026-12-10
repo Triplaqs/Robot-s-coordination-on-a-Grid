@@ -81,6 +81,15 @@ Pour le déplacement sans loi, on doit donc viser le chemin le plus rapide. On r
 
 ![Système de manipulation de l'énumération OCaml](./imgs/a_star.png)
 
+### Puis le serpent
+
+Une fois notre algorithme adapté, on peut s'occuper d'une fonction qui va prendre en paramètre la grille, l'identifiant du robot à déplacer, la loi de déplacement et déléguer à des fonctions qui vont calculer la prochaine case selon la loi. 
+
+![Système de manipulation de l'énumération OCaml](./imgs/ncs.png)
+
+
+
+
 
 
 
