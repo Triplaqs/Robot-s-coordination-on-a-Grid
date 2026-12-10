@@ -3,6 +3,7 @@ open Sys;;
 open Printf;;
 open Array;;
 open Graphics;;
+open Bool;;
 
 (*compilation avec ocamlc -I $(opam var graphics:lib) laws.
 ml -o ./out/laws*)
@@ -15,11 +16,16 @@ type case = R of int | V | O;;
 type grille = case array array;; (*on implémentera la grille comme matrice de cases (logique)*)
 type loi = NO_LAW | SNAKE;; (*arbitrairement on définira dans cet ordre leurs indices ; 
 respectivement : 0 | 1      |        2     |   3    |   4      *)
+type track_bot = int array;; (*on définit une liste qui par exemple pour le robot i, donne ses coordonées : x = t.(i) et  y = t.(i+1)*)
 
 let n_Grid = 5;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
 let m_Grid = 6;;
 let nb_bot = 2;; (*nombre robot*)
 let nb_obs = 1;; (*nombre obstacle*)
+let list_bots = Array.make nb_bot 0;; (*position des bots*)
+let goal_bots = Array.make nb_bot 0;; (*objectif des bots*)
+
+
 
 (*============================================== PARAMÈTRAGE DES FONCTIONS DE TRANSFERT ===============================================================*)
 
@@ -96,14 +102,15 @@ type path = node list;;
 type path_cost = cost;;
 
 (*On prend la distance Euclidienne comme Euristique*)
-let heu ((x1, y1): int * int) ((x2, y2): int * int) :float =
+let heu ((x1, y1): node) ((x2, y2): node) :float =
   let x = x2 - x1 in
   let y = y2 - y1 in
   sqrt (float_of_int (x * x + y * y));;
 
 
 
-let rec a_star (map : case map) (start:int* int) (goal:int * int) =
+
+let rec a_star (map : case map) (start:node) (goal:node) =
   let w = Array.length map.(0) in
   let h = Array.length map in
   let dirs = [ (1, 0, 1.0); (0, 1, 1.0); (-1, 0, 1.0); (0, -1, 1.0); ] in
@@ -130,16 +137,45 @@ let rec a_star (map : case map) (start:int* int) (goal:int * int) =
         in
         let queue =
           List.sort (fun (p1, _, g1) (p2, _, g2) ->
-            compare
+            Stdlib.compare
               (g1 +. heu p1 goal)
               (g2 +. heu p2 goal)
           ) (List.rev_append new_paths rest)
         in
         search queue (current :: closed)
   in
-  search [(start, [], 0.0)] []
+  search [(start, [], 0.0)] [];;
 
 (*---------------------------------------------------------------------*)
+
+(*NO LAW*)
+(*prend une position et un identifiant robot et retourne la prohcaine case selon la loi SANS LOI*)
+let nolaw_nc (g:grille) (id:int) :int*int = 
+  let di, dj = list_bots.(id), list_bots.(id+1) in
+  let gi, gj = list_bots.(id), list_bots.(id+1) in
+  match a_star g (di, dj) (gi, gj) with
+  | _ :: (ni, nj) :: _ -> (ni, nj)
+  | [_] -> (di, dj)  (* déjà destination*)
+  | [] -> failwith "Aucun chemin vers la destination";;
+
+(*SNAKE*)
+(*prend une position et retourne la prohcaine case selon le circuit SNAKE*)
+(*on s'inspire du circuit vu dans le cours, les virages de remontéeset la colonne de descentes à droite, on généralise à n x n*)
+let snake_nc (g:grille) (id:int) :int*int = 
+  let i, j = list_bots.(id), list_bots.(id+1) in
+  if (((j = 0) || (j = m_Grid - 1)) && (i <> 0 ))then (i-1, j) else 
+    if i mod 2 = 0 then
+      if j < m_Grid - 1 then (i, j + 1) else (i + 1, j)
+    else
+      if j > 0 then (i, j - 1) else (i + 1, j);;
+
+(*CALCUL PROCHAINE CASE SELON LOI*)
+
+(*Fonction qui prend un robot, sa loi, et donne sa prochaine position*)
+let next_case (g:grille) (i:int) (l:loi) :int*int = 
+  match l with
+  | NO_LAW -> (nolaw_nc g i);
+  | SNAKE ->  (snake_nc g i);; (*placeholder*)
 
 
 
@@ -154,6 +190,22 @@ let setup_rand_bots (g:grille) :unit =
     while g.(!i).(!j) <> V do
       i := Random.int n_Grid;
       j := Random.int m_Grid; 
+      list_bots.(k)<- !i;
+      list_bots.(k+1)<- !j;
+    done;
+    g.(!i).(!j) <- R(k);
+  done;;
+
+  (*identiquement on paramètres les n goals des n bots*)
+  let setup_rand_goals (g:grille) :unit = 
+  for k = 1 to nb_bot do
+    let i = ref (Random.int n_Grid) in
+    let j = ref (Random.int m_Grid) in
+    while g.(!i).(!j) = O do
+      i := Random.int n_Grid;
+      j := Random.int m_Grid; 
+      list_bots.(k)<- !i;
+      list_bots.(k+1)<- !j;
     done;
     g.(!i).(!j) <- R(k);
   done;;
@@ -166,7 +218,7 @@ let setup_rand_obst (g:grille) :unit =
     let j = ref (Random.int m_Grid) in
     while g.(!i).(!j) <> V do
       i := Random.int n_Grid;
-      j := Random.int m_Grid; 
+      j := Random.int m_Grid;
     done;
     g.(!i).(!j) <- O;
   done;;
@@ -189,8 +241,14 @@ let rec main () :unit =
   setup_rand_obst g;
   setup_rand_bots g;
   affiche_grid g;
-  let r = a_star g (0, 0) (4, 5) in
+  let r = a_star g (0, 0) (5, 4) in
+  (match r with
+   | [] -> print_endline "Aucun chemin trouve."
+   | [_] -> print_endline "Le robot est deja a destination."
+   | _start :: (row, col) :: _ ->
+       Printf.printf "Prochaine case : (%d, %d)\n" row col);
   ();;
+
 
 
 Random.self_init ();
