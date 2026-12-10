@@ -95,6 +95,10 @@ On créait une fonciton qui permet de renouveler les objectifs des robots lorsqu
 
 ![Renouveau Goals](./imgs/new_goal.png)
 
+On créait une fonction qui permet de voir toutes les prochaines cases enregistrées dans le tableau d'intentions et mesure à chaque tour le nombre de conflits :
+
+![Compte conflits](./imgs/cpt_conflit.png)
+
 Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place
 
 On peut donc enfin commencer une vraie simulation en agençant toutes nos fonctions codées dans le main ! 
