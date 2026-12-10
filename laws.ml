@@ -233,7 +233,7 @@ let setup_rand_obst (g:grille) :unit =
 
 
 (*Si des robots sont arrivés à destination, on leur donne une nouvelle destination*)
-let check_goals () :unit = 
+let check_goals (g:grille) :unit = 
   for k = 0 to nb_bot -1 do
     if (goal_bots.(2*k) =  list_bots.(2*k)) && (goal_bots.(2*k + 1) =  list_bots.(2*k + 1)) then
       let i = ref (Random.int n_Grid) in
@@ -244,10 +244,10 @@ let check_goals () :unit =
         goal_bots.(2*k) <- !i;
         goal_bots.(2*k+1)<- !j;
     done;
-  done;
+  done;;
 
 (*Si des robots veulent aller sur la même case, alors on compte les conflits*)
-let count_conflits () :unit = 
+let count_conflits (g:grille) :unit = 
   for k = 0 to nb_bot - 1 do
     for l = 0 to nb_bot - 1 do
       if ((goal_bots.(2*k) =  list_bots.(2*l)) &&
@@ -255,11 +255,20 @@ let count_conflits () :unit =
           (k <> l)) then
         cpt_conflit := !cpt_conflit + 1;
     done;
+  done;;
+
+(*on applique toutes les fonctions du dessus dans un tour des robots du plateau*)
+let tour_bots (g:grille) :unit = 
+  for k = 0 to nb_bot -1 do
+    ();
   done;
+  ();;
 
 
 (*On initie une manche*)
 let init_simulation () :unit = 
+  ();;
+
 
 
 
