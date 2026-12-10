@@ -99,7 +99,11 @@ On créait une fonction qui permet de voir toutes les prochaines cases enregistr
 
 ![Compte conflits](./imgs/cpt_conflit.png)
 
-Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place
+On créait une fonction qui applique la recherche de nouvelles case à tous les robots du pltaeau et mets à jour le tableau d'ambition de prochaine cases :
+
+![Tour des robots](./imgs/tour_bots.png)
+
+Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place 
 
 On peut donc enfin commencer une vraie simulation en agençant toutes nos fonctions codées dans le main ! 
 
