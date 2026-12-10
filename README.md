@@ -27,16 +27,16 @@ On commence par implémenter la grille (sans dimension graphique pour commencer)
 
 Voici tous les types définis :
 
-![Système de manipulation de l'énumération OCaml](./imgs/intro1.png)
+![Intro projet 1](./imgs/intro1.png)
 
 On créait toutes les fonctions transverses pour manipuler nos objets sur plusieurs types selon le plus facile à manipuler : 
 
-![Système de manipulation de l'énumération OCaml](./imgs/intro2.png)
+![Intro projet 2](./imgs/intro2.png)
 
 Une fonction pour afficher la grille (avant d'aborder une dimension graphique au projet plus poussée) : 
 
 
-![Grille affichage](./imgs/intro3.png)
+![Intro projet 3](./imgs/intro3.png)
 
 On prépare une grille de test dans un main et on éxecute le programme : 
 
