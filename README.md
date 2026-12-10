@@ -36,12 +36,12 @@ On créait toutes les fonctions transverses pour manipuler nos objets sur plusie
 Une fonction pour afficher la grille (avant d'aborder une dimension graphique au projet plus poussée) : 
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/intro3.png)
+![Grille affichage](./imgs/intro3.png)
 
 On prépare une grille de test dans un main et on éxecute le programme : 
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/prem_exec.png)
+![Pmeière grille](./imgs/prem_exec.png)
 
 On créait les fonctions d'initations aléatoires, dont celle des robots (on a défini en variable globale le nombre de robots au préalable, on rendra ça changeable par l'utilisateur à la fin). Ici on vérifie que le nombre de robots et le nombre d'obstacles ne dépasse pas le nombre de cases, sinon on aura forcément un problème de superposition à l'initation.
 
@@ -51,24 +51,24 @@ On créait les fonctions d'initations aléatoires, dont celle des robots (on a d
 On teste pour `nb_bot = 2` :
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res1.png)
+![Initialisation Robot resultat 1](./imgs/init_bot_res1.png)
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res2.png)
+![Initialisation Robot resultat 2](./imgs/init_bot_res2.png)
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_bot_res3.png)
+![Initialisation Robot resultat 3](./imgs/init_bot_res3.png)
 
 Même si c'est pour plus tard, on duplique ce code pour les obstacles, et on définit `nb_obs = 1` :
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res1.png)
+![Initialisation Obstacle resultat 1](./imgs/init_obs_res1.png)
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res2.png)
+![Initialisation Obstacle resultat 2](./imgs/init_obs_res2.png)
 
 
-![Système de manipulation de l'énumération OCaml](./imgs/init_obs_res3.png)
+![Initialisation Obstacle resultat 3](./imgs/init_obs_res3.png)
 
 
 
@@ -79,13 +79,13 @@ Même si c'est pour plus tard, on duplique ce code pour les obstacles, et on dé
 
 Pour le déplacement sans loi, on doit donc viser le chemin le plus rapide. On récupère donc pour implémenter tout ça l'algorithme de Pathfinding A* dont on trouve une implémentation en OCaml [en ligne](http://decapode314.free.fr/dev/gen/a-star.html), on se permettra de l'utiliser car la dimension algorithmique du projet n'est pas la partie où l'on doit concentrer notre temps. Nous l'adaptons au projet (nos objets et nos types) et la voici opérationnelle !
 
-![Système de manipulation de l'énumération OCaml](./imgs/a_star.png)
+![Algorithme A star adapté](./imgs/a_star.png)
 
 ### Puis le serpent
 
 Une fois notre algorithme adapté, on peut s'occuper d'une fonction qui va prendre en paramètre la grille, l'identifiant du robot à déplacer, la loi de déplacement et déléguer à des fonctions qui vont calculer la prochaine case selon la loi. 
 
-![Système de manipulation de l'énumération OCaml](./imgs/ncs.png)
+![Fonctions calcul nouvelles cases](./imgs/ncs.png)
 
 
 
