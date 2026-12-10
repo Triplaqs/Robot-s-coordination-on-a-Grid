@@ -87,6 +87,10 @@ Une fois notre algorithme adapté, on peut s'occuper d'une fonction qui va prend
 
 ![Fonctions calcul nouvelles cases](./imgs/ncs.png)
 
+On fini par reprendre notre fonction qui place les `n` robots pour leur attribuer `n` cases objectifs (2 coordonnées).
+
+![Initialisation Goals](./imgs/init_goal.png)
+
 
 
 

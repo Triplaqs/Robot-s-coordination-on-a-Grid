@@ -204,10 +204,9 @@ let setup_rand_bots (g:grille) :unit =
     while g.(!i).(!j) = O do
       i := Random.int n_Grid;
       j := Random.int m_Grid; 
-      list_bots.(k)<- !i;
-      list_bots.(k+1)<- !j;
+      goal_bots.(k) <- !i;
+      goal_bots.(k+1)<- !j;
     done;
-    g.(!i).(!j) <- R(k);
   done;;
 
 (*on paramètre n obstacles sur la grille*)
