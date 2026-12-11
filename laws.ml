@@ -14,8 +14,8 @@ type case = R of int | V | O;;
 (*une case peut être vide (V), contenir un robot (R avec son numéro id), ou être un obstacl (O)*)
 (*Peut être plus tard pour une case spéculative on pourra faire un type case Array avec les différentes possibilités*)
 type grille = case array array;; (*on implémentera la grille comme matrice de cases (logique)*)
-type loi = NO_LAW | SNAKE;; (*arbitrairement on définira dans cet ordre leurs indices ; 
-respectivement : 0 | 1      |        2     |   3    |   4      *)
+type loi = NO_LAW  | SNAKE | GO_BACK | AVOID  ;; (*arbitrairement on définira dans cet ordre leurs indices ; 
+respectivement : 0 | 1     |    2    |   3    *)
 type track_bot = int array;; (*on définit une liste qui par exemple pour le robot i, donne ses coordonées : x = t.(i) et  y = t.(i+1)*)
 
 let n_Grid = ref 6;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
@@ -57,12 +57,12 @@ let case_to_string (c:case) :string =
 (*renvoie un string de chaque loi*)
 let loi_to_string (l:loi) :string = 
   match l with
-    NO_LAW -> "NO_LAW" | SNAKE -> "SNAKE";;
+    NO_LAW -> "NO_LAW" | SNAKE -> "SNAKE" | GO_BACK -> "GO_BACK" | AVOID -> "AVOID";;
 
 (*prend un int et renvoie une loi*)
 let int_to_loi (i:int) :loi =
   match i with 
-  | 0 -> NO_LAW | 1 -> SNAKE | _ -> failwith "input insensé";;
+  | 0 -> NO_LAW | 1 -> SNAKE | 2 -> GO_BACK | 3 -> AVOID | _ -> failwith "input insensé";;
 
 
 (*============================================== PARTIE GRAPHIQUE ===============================================================*)
@@ -185,13 +185,35 @@ let snake_nc (g:grille) (id:int) :int*int =
     else
       if j > 0 then (i, j - 1) else (i + 1, j);;
 
+(*GO_BACK*)
+(*fait un pas en arrière*)
+let goback_nc (g:grille) (id:int) :int*int =
+  if id = 1 then (
+    let i = list_bots.(2*(id-1)) in
+    let j = list_bots.(2*(id-1)+1) in
+    let ni, nj = nolaw_nc g id in
+    (2*i-ni, 2*j-nj)
+  ) else
+    nolaw_nc g id;;
+
+(*AVOID*)
+(*fais un pas de coté pour esperer contourner le problème*)
+let avoid_nc (g:grille) (id:int) :int*int =
+  let i = list_bots.(2*(id-1)) in
+  let j = list_bots.(2*(id-1)+1) in
+  if id = 1 && g.(i-1).(j) = V then (i-1, j)
+  else if id = 2 && g.(i+1).(j) = V then (i+1, j)
+  else nolaw_nc g id;;
+
 (*CALCUL PROCHAINE CASE SELON LOI*)
 
 (*Fonction qui prend un robot, sa loi, et donne sa prochaine position*)
 let next_case (g:grille) (i:int) (l:loi) :int*int = 
   match l with
-  | NO_LAW -> (nolaw_nc g i);
-  | SNAKE ->  (snake_nc g i);; (*placeholder*)
+  | NO_LAW  -> (nolaw_nc g i);
+  | SNAKE   -> (snake_nc g i); (*placeholder*)
+  | GO_BACK -> (goback_nc g i);
+  | AVOID   -> (avoid_nc g i);;
 
 
 
