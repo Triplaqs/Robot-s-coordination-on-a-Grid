@@ -115,6 +115,10 @@ Et voici notre première simulation test avec les paramètres renseigné en bas 
 
 (La moyenne ci dessus a été faite avec un mauvais calcul (du local pour le global). Cela a entre temps été réglé. 
 
+On essaye avec la Loi `SNAKE` :
+
+![Deuxième Simluation !](./imgs/simu2.png)
+
 
 
 
