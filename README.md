@@ -27,8 +27,10 @@ Size of grid (number of columns)
 Number of bots
 Number of obstacles
 Number of steps the simulation lasts
-The Chosen Law amongs the following ones
+The Law 
 ```
+
+Concerning the law, you'll have to press the number associated to the law you chose, according to the following chart :
 
 ```
 0 : NO_LAW
