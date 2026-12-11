@@ -154,7 +154,7 @@ Et voici le résultat maléable obtenu ! Les obstacles sont déjà compatibles a
 
 ![Simulation avec input et modification pt2 !](./imgs/user2.png)
 
-On constate qu'aucun robot n'a atteint son objectif car /!\
+On constate qu'on a très peu de robot qui ont atteint leur cible, on peut imaginer que c'est parce que le nombre de coups à leur disposition est similaire aux dimensions de la grille, ils n'ont pas le temps, de l'explorer en diagonal.
 
 ### Étape 2 : Vos propres lois
 
