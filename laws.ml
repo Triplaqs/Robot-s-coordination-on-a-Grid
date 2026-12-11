@@ -333,7 +333,8 @@ let user_input () :unit =
   print_string "Entrez un nombre de mouvements pour la durée de la simulation : \n";
   tmps := read_int ();
   print_string "Entrez une loi la simulation : \nSelon le code suivant :\n0 : NO_LAW\n1 : SNAKE\n2 : GO_BACK\n3 : AVOID\n";
-  nb_bot := read_int ();;
+  let li = read_int () in
+  loi_donnee := int_to_loi li;;
 
 
 (*On initie une manche*)
@@ -355,13 +356,7 @@ let init_simulation () :unit =
 
 (*Main du programme = début de l'interface*)
 let rec main () :unit = 
-  (*
-  match r with
-  | 1 -> tournoi_perso ()
-  | 2 -> feats()
-  | _ -> print_string "numéro inconnu : réessayez\n"; main ();;*)
   user_input ();
-  loi_donnee := SNAKE;
   init_simulation ();
   affiche_stats ();;
 
