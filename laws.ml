@@ -360,7 +360,8 @@ let rec main () :unit =
   | 1 -> tournoi_perso ()
   | 2 -> feats()
   | _ -> print_string "numéro inconnu : réessayez\n"; main ();;*)
-  user_input ();
+  (*user_input ();*)
+  loi_donnee := SNAKE;
   init_simulation ();
   affiche_stats ();;
 
