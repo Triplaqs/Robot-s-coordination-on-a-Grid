@@ -19,6 +19,24 @@ Finally, to launch the program, launch
 ./out/laws
 ```
 
+Here's the settings you will have to chose once the program launched :
+
+`
+Size of grid (number of rows)
+Size of grid (number of columns)
+Number of bots
+Number of obstacles
+Number of steps the simulation lasts
+The Chosen Law amongs the following ones
+`
+`
+0 : NO_LAW
+1 : SNAKE
+2 : GO_BACK
+3 : AVOID
+`
+
+
 ## Journal de Bord
 
 ### Étape 0 : Création de l'environnement (grille + robots) 
