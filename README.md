@@ -113,6 +113,8 @@ Et voici notre première simulation test avec les paramètres renseigné en bas 
 
 ![Première simluation !](./imgs/simu1.png)
 
+(La moyenne ci dessus a été faite avec un mauvais calcul (du local pour le global). Cela a entre temps été réglé. 
+
 
 
 
