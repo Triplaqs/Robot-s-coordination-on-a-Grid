@@ -22,7 +22,7 @@ Finally, to launch the program, launch
 Here's the settings you will have to chose once the program launched :
 
 `
-Size of grid (number of rows)
+Size of grid (number of rows) \
 Size of grid (number of columns)
 Number of bots
 Number of obstacles
