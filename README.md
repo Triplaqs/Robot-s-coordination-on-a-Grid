@@ -100,7 +100,7 @@ Même si c'est pour plus tard, on duplique ce code pour les obstacles, et on dé
 
 Pour le déplacement sans loi, on doit donc viser le chemin le plus rapide. On récupère donc pour implémenter tout ça l'algorithme de Pathfinding A* dont on trouve une implémentation en OCaml [en ligne](http://decapode314.free.fr/dev/gen/a-star.html), on se permettra de l'utiliser car la dimension algorithmique du projet n'est pas la partie où l'on doit concentrer notre temps. Nous l'adaptons au projet (nos objets et nos types) et la voici opérationnelle !
 
-![Algorithme A star adapté](./imgs/a_star.png)
+![Algorithme A star adapté](./imgs/A_star.png)
 
 ### Puis le serpent
 
