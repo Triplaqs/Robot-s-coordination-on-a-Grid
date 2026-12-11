@@ -140,6 +140,33 @@ On essaye avec la Loi `SNAKE` :
 
 ![Deuxième Simluation !](./imgs/simu2.png)
 
+### Étape 3 : modifier l'environnement
+
+On l'a déjà intégré au projet dans le developpement, c'est plus simple de partir et construire le projet avec des variables plutôt que de partir dans le concret puis en suite devoir recréer de l'abstraction, ainsi, cette étape est déjà résolue, voici un exemple de sa fonctionnalité avec la fonction `user_input` qui permet à l'utilisateur de définir sa propre partie :
+
+La fonction `user_input` :
+
+![Fonction UI terminal de commande !](./imgs/input.png)
+
+Et voici le résultat maléable obtenu ! Les obstacles sont déjà compatibles avec A*, nous l'avions prévu dans l'étape 1.
+
+![Simulation avec input et modification !](./imgs/user1.png)
+
+![Simulation avec input et modification pt2 !](./imgs/user2.png)
+
+### Étape 2 ; Vos propres lois
+
+Et pour conclure le projet, voici les 2 lois que nous nous porposons d'implémenter :
+
+La loi `GO_BACK` (id = 2) qui fait juste remonter à un robot sa piste pour faire avancer l'autre. Evidemment cette loi semble avoir ses limites très clairement si les deux robots se trouvent dans un tunnel.
+
+Ainsi que la loi `AVOID` (id = 3) qui consiste à essayer de décaler les 2 robots d'1 et de -1 sur l'axe des y. Assez clairement, cette technique sera très peu efficace si les 2 robots sont bloqués par des murs à leur gauche et à leur droite.
+
+Implémentons les :
+
+![Loi GO_BACK](./imgs/go_back.png)
+
+![Loi AVOID./imgs/avoid.png)
 
 
 
