@@ -103,12 +103,15 @@ On créait une fonction qui applique la recherche de nouvelles case à tous les 
 
 ![Tour des robots](./imgs/tour_bots.png)
 
-Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place 
+(Pour l'instant on ne gère pas les conflits, juste on fige les robots).
 
-On peut donc enfin commencer une vraie simulation en agençant toutes nos fonctions codées dans le main ! 
+Il nous reste juste à créer une fonction qui permettra d'agencer toutes celles vu au dessus pour mettre en place toute la simulation :
 
+![Colonne vertébrale de la simulation](./imgs/spine.png)
 
+Et voici notre première simulation test avec les paramètres renseigné en bas de l'image, dans le compte rendu statistique !
 
+![Première simluation !](./imgs/simu1.png)
 
 
 
