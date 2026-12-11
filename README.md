@@ -166,9 +166,7 @@ Ainsi que la loi `AVOID` (id = 3) qui consiste à essayer de décaler les 2 robo
 
 Implémentons les :
 
-![Loi GO_BACK](./imgs/go_back.png)
-
-![Loi AVOID](./imgs/avoid.png)
+![Code des nouvelles lois](./imgs/nouvelles_lois.png)
 
 
 
