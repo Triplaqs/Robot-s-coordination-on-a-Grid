@@ -166,7 +166,7 @@ Implémentons les :
 
 ![Loi GO_BACK](./imgs/go_back.png)
 
-![Loi AVOID./imgs/avoid.png)
+![Loi AVOID](./imgs/avoid.png)
 
 
 
