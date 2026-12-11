@@ -18,15 +18,15 @@ type loi = NO_LAW | SNAKE;; (*arbitrairement on définira dans cet ordre leurs i
 respectivement : 0 | 1      |        2     |   3    |   4      *)
 type track_bot = int array;; (*on définit une liste qui par exemple pour le robot i, donne ses coordonées : x = t.(i) et  y = t.(i+1)*)
 
-let n_Grid = 6;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
-let m_Grid = 6;;
-let nb_bot = 4;; (*nombre robot*)
-let nb_obs = 0;; (*nombre obstacle*)
+let n_Grid = ref 6;; (*Pour le début & tests on fera une petite grille non carrée, pour voir les problèmes d'asymétrie*)
+let m_Grid = ref 6;;
+let nb_bot = ref 4;; (*nombre robot*)
+let nb_obs = ref 0;; (*nombre obstacle*)
 let cpt_conflit = ref 0;; (*pointeur du compteur de conflits*)
-let list_bots = Array.make (2*nb_bot) 0;; (*position des bots*)
-let nc_bots = Array.make (2*nb_bot) 0;;   (*position des prochaines cases des bots*)
-let goal_bots = Array.make (2*nb_bot) 0;; (*objectif des bots*)
-let tmps = 4;; (*on définit un temps fixe de déroulé de simulation*)
+let list_bots = Array.make (2*(!nb_bot)) 0;; (*position des bots*)
+let nc_bots = Array.make (2*(!nb_bot)) 0;;   (*position des prochaines cases des bots*)
+let goal_bots = Array.make (2*(!nb_bot)) 0;; (*objectif des bots*)
+let tmps = ref 4;; (*on définit un temps fixe de déroulé de simulation*)
 let cpt_goal = ref 0;; (*on compte le nombre de goals*)
 let loi_donnee = ref NO_LAW;; (*loie choisie par défaut*)
 
@@ -47,7 +47,7 @@ let case_to_int (c:case) :int =
 (*et inversement*)
 let int_to_case (i:int) :case = 
   match i with
-    0 -> V | -1 -> O | i -> if i<= nb_bot then R(i) else failwith "input insensé";;
+    0 -> V | -1 -> O | i -> if i<= !nb_bot then R(i) else failwith "input insensé";;
 
 (*renvoie un string de chaque case*)
 let case_to_string (c:case) :string = 
@@ -75,8 +75,8 @@ let print_case (c:case) :unit =
 let affiche_grid (g:grille) :unit = 
   (*commande pour clear le terminal pour une meilleure visibilité : let _ = Sys.command "clear" in*)
   print_string "\nGrille :\n";
-  for i= 0 to n_Grid -1 do
-    for j = 0 to m_Grid -1 do
+  for i= 0 to !n_Grid -1 do
+    for j = 0 to !m_Grid -1 do
       print_string "|";print_case g.(i).(j);
     done;
     print_string "|\n"
@@ -92,13 +92,13 @@ let fenetre_grille (g:grille) :unit =
 
 let affiche_stats () :unit = 
   print_string "Résumé de la simulation :\n";
-  print_string "Dimensions de la grille : "; print_int n_Grid; print_string " x "; print_int m_Grid; print_string " ; Nombre de coups par simulation : "; print_int tmps;
-  print_string "\nNombre de robots : "; print_int nb_bot; print_string " ; Nombre d'obstacles : "; print_int nb_obs;
+  print_string "Dimensions de la grille : "; print_int !n_Grid; print_string " x "; print_int !m_Grid; print_string " ; Nombre de coups par simulation : "; print_int !tmps;
+  print_string "\nNombre de robots : "; print_int !nb_bot; print_string " ; Nombre d'obstacles : "; print_int !nb_obs;
   print_string "\nLoi utilisée : "; print_string (loi_to_string !loi_donnee);
   print_string "\nNombre de conflits calculé : "; print_int (!cpt_conflit); 
   print_string "\nNombre d'objectifs réussis : "; print_int (!cpt_goal); 
   if !cpt_goal = 0 then print_string "\nAucun objectif n'a été atteint par les robots.\n" else (
-  print_string "\nNombre de coups moyens par objectif atteint : "; print_float ((Float.of_int tmps) /. (Float.of_int (!cpt_goal))); print_string "\n");;
+  print_string "\nNombre de coups moyens par objectif atteint : "; print_float ((Float.of_int !tmps) *. (Float.of_int !nb_bot) /. (Float.of_int (!cpt_goal))); print_string "\n");;
 
 
 (*============================================== PARAMÈTRAGE DES LOIS ===============================================================*)
@@ -179,9 +179,9 @@ let nolaw_nc (g:grille) (id:int) :int*int =
 (*on s'inspire du circuit vu dans le cours, les virages de remontéeset la colonne de descentes à droite, on généralise à n x n*)
 let snake_nc (g:grille) (id:int) :int*int = 
   let i, j = list_bots.(2*(id-1)), list_bots.(2*id - 1) in
-  if (((j = 0) || (j = m_Grid - 1)) && (i <> 0 ))then (i-1, j) else 
+  if (((j = 0) || (j = !m_Grid - 1)) && (i <> 0 ))then (i-1, j) else 
     if i mod 2 = 0 then
-      if j < m_Grid - 1 then (i, j + 1) else (i + 1, j)
+      if j < !m_Grid - 1 then (i, j + 1) else (i + 1, j)
     else
       if j > 0 then (i, j - 1) else (i + 1, j);;
 
@@ -199,13 +199,13 @@ let next_case (g:grille) (i:int) (l:loi) :int*int =
 
 (*on paramètre n robots sur la grille*)
 let setup_rand_bots (g:grille) :unit = 
-  if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
-  for k = 0 to (nb_bot - 1) do
-    let i = ref (Random.int n_Grid) in
-    let j = ref (Random.int m_Grid) in
+  if (!nb_bot + !nb_obs) > (!n_Grid * !m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
+  for k = 0 to (!nb_bot - 1) do
+    let i = ref (Random.int !n_Grid) in
+    let j = ref (Random.int !m_Grid) in
     while g.(!i).(!j) <> V do
-      i := Random.int n_Grid;
-      j := Random.int m_Grid; 
+      i := Random.int !n_Grid;
+      j := Random.int !m_Grid; 
     done;
     list_bots.(2*k)<- !i;
     list_bots.(2*k+1)<- !j;
@@ -214,12 +214,12 @@ let setup_rand_bots (g:grille) :unit =
 
 (*identiquement on paramètres les n goals des n bots*)
 let setup_rand_goals (g:grille) :unit = 
-  for k = 0 to (nb_bot-1) do
-    let i = ref (Random.int n_Grid) in
-    let j = ref (Random.int m_Grid) in
+  for k = 0 to (!nb_bot-1) do
+    let i = ref (Random.int !n_Grid) in
+    let j = ref (Random.int !m_Grid) in
     while g.(!i).(!j) = O do
-      i := Random.int n_Grid;
-      j := Random.int m_Grid; 
+      i := Random.int !n_Grid;
+      j := Random.int !m_Grid; 
     done;
     goal_bots.(2*k) <- !i;
     goal_bots.(2*k+1)<- !j;
@@ -227,13 +227,13 @@ let setup_rand_goals (g:grille) :unit =
 
 (*on paramètre n obstacles sur la grille*)
 let setup_rand_obst (g:grille) :unit = 
-  if (nb_bot + nb_obs) > (n_Grid * m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
-  for k = 0 to (nb_obs-1) do
-    let i = ref (Random.int n_Grid) in
-    let j = ref (Random.int m_Grid) in
+  if (!nb_bot + !nb_obs) > (!n_Grid * !m_Grid) then failwith "trop d'items pour pas assez de cases (baissez le nombre d'items ou augmentez les dimensions de la grille)" else
+  for k = 0 to (!nb_obs-1) do
+    let i = ref (Random.int !n_Grid) in
+    let j = ref (Random.int !m_Grid) in
     while g.(!i).(!j) <> V do
-      i := Random.int n_Grid;
-      j := Random.int m_Grid;
+      i := Random.int !n_Grid;
+      j := Random.int !m_Grid;
     done;
     g.(!i).(!j) <- O;
   done;;
@@ -248,13 +248,13 @@ let setup_rand_obst (g:grille) :unit =
 
 (*Si des robots sont arrivés à destination, on leur donne une nouvelle destination*)
 let check_goals (g:grille) :unit = 
-  for k = 0 to nb_bot -1 do
+  for k = 0 to !nb_bot -1 do
     if ((goal_bots.(2*k) =  list_bots.(2*k)) && (goal_bots.(2*k + 1) =  list_bots.(2*k + 1))) then (
-      let i = ref (Random.int n_Grid) in
-      let j = ref (Random.int m_Grid) in
+      let i = ref (Random.int !n_Grid) in
+      let j = ref (Random.int !m_Grid) in
       while g.(!i).(!j) = O do
-        i := Random.int n_Grid;
-        j := Random.int m_Grid; 
+        i := Random.int !n_Grid;
+        j := Random.int !m_Grid; 
       done;
       goal_bots.(2*k) <- !i;
       goal_bots.(2*k+1)<- !j;
@@ -263,8 +263,8 @@ let check_goals (g:grille) :unit =
 
 (*Si des robots veulent aller sur la même case, alors on compte les conflits*)
 let count_conflits (g:grille) :unit = 
-  for k = 0 to nb_bot - 1 do
-    for l = 0 to nb_bot - 1 do
+  for k = 0 to !nb_bot - 1 do
+    for l = 0 to !nb_bot - 1 do
       if ((goal_bots.(2*k) =  list_bots.(2*l)) &&
           (goal_bots.(2*k + 1) =  list_bots.(2*l + 1)) &&
           (k <> l)) then
@@ -275,7 +275,7 @@ let count_conflits (g:grille) :unit =
 (*fonction qui renvoie si un robot est en conflit*)
 let is_bot_conflit (id:int) :bool = 
   let rb = ref false in
-  for l = 0 to nb_bot - 1 do
+  for l = 0 to !nb_bot - 1 do
       if ((nc_bots.(2*(id-1)) =  nc_bots.(2*l)) &&
           (nc_bots.(2*(id-1) + 1) =  nc_bots.(2*l + 1)) &&
           ((id-1) <> l)) then 
@@ -287,7 +287,7 @@ let is_bot_conflit (id:int) :bool =
 
 (*on applique toutes les fonctions du dessus dans un tour des robots du plateau*)
 let tour_bots_previsions (g:grille) (l:loi) :unit = 
-  for k = 0 to nb_bot -1 do
+  for k = 0 to !nb_bot -1 do
     let i, j = next_case g (k+1) l in
     nc_bots.(2*k) <- i;
     nc_bots.(2*k+1) <- j;
@@ -298,7 +298,7 @@ let tour_bots_previsions (g:grille) (l:loi) :unit =
 
 (*On fait le tour de tous les robots et on les avance*)
 let tour_bots_avance (g:grille) (l:loi) :unit =
-  for k = 0 to nb_bot -1 do
+  for k = 0 to !nb_bot -1 do
     if is_bot_conflit (k+1) then () else (
       list_bots.(2*k)     <- nc_bots.(2*k);
       list_bots.(2*k + 1) <- nc_bots.(2*k+1);
@@ -308,28 +308,43 @@ let tour_bots_avance (g:grille) (l:loi) :unit =
 
 (*On met effectivement la grille à jour après notre algo fonctionnel sur liste !*)
 let update_grid (g:grille) :unit = 
-  for i = 0 to n_Grid -1 do
-    for j = 0 to m_Grid -1 do
+  for i = 0 to !n_Grid -1 do
+    for j = 0 to !m_Grid -1 do
       match g.(i).(j) with
       | R(_) -> g.(i).(j) <- V
       | _ -> ();
     done;
   done;
-  for k = 0 to nb_bot -1 do
+  for k = 0 to !nb_bot -1 do
     g.(list_bots.(2*k)).(list_bots.(2*k + 1)) <- R(k+1);
   done;;
 
 
+(*UI terminal de commande*)
+let user_input () :unit = 
+  print_string "Entrez un nombre de lignes pour la grille : \n";
+  n_Grid := read_int ();
+  print_string "Entrez un nombre de colomnes pour la grille : \n";
+  m_Grid := read_int ();
+  print_string "Entrez un nombre de robots pour la simulation : \n";
+  nb_bot := read_int ();
+  print_string "Entrez un nombre d'obstacles pour la simulation : \n";
+  nb_obs := read_int ();
+  print_string "Entrez un nombre de mouvements pour la durée de la simulation : \n";
+  tmps := read_int ();
+  print_string "Entrez une loi la simulation : \nSelon le code suivant :\n0 : NO_LAW\n1 : SNAKE\n2 : GO_BACK\n3 : AVOID\n";
+  nb_bot := read_int ();;
+
 
 (*On initie une manche*)
-let init_simulation (l:loi) :unit = 
-  let g = make_matrix n_Grid m_Grid V in
+let init_simulation () :unit = 
+  let g = make_matrix !n_Grid !m_Grid V in
   setup_rand_obst g;
   setup_rand_bots g;
   setup_rand_goals g;
-  for i= 0 to tmps -1 do
-    tour_bots_previsions g l;
-    tour_bots_avance g l;
+  for i= 0 to !tmps -1 do
+    tour_bots_previsions g !loi_donnee;
+    tour_bots_avance g !loi_donnee;
     update_grid g;
     affiche_grid g;
   done;
@@ -340,14 +355,13 @@ let init_simulation (l:loi) :unit =
 
 (*Main du programme = début de l'interface*)
 let rec main () :unit = 
-  (*print_string "Que voulez vous faire ? \n";
-  let r = read_int () in
+  (*
   match r with
   | 1 -> tournoi_perso ()
   | 2 -> feats()
   | _ -> print_string "numéro inconnu : réessayez\n"; main ();;*)
-  loi_donnee := NO_LAW;
-  init_simulation !loi_donnee;
+  user_input ();
+  init_simulation ();
   affiche_stats ();;
 
 
